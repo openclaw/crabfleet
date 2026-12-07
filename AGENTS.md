@@ -10,6 +10,10 @@
 - macOS tests need the full Xcode toolchain. If `xcode-select -p` shows CommandLineTools, swift-testing macros fail ("TestingMacros plugin not found"): `export DEVELOPER_DIR=/Applications/Xcode-beta.app/Contents/Developer` (or the installed Xcode) before `pnpm macos:test`.
 - Do not trust a worker/agent self-report that gates pass; re-run them.
 
+## Pull requests
+
+- Keep **Allow edits from maintainers** enabled so maintainers can help update the branch when needed.
+
 ## macOS app: signing + TCC (IMPORTANT)
 
 - ALWAYS sign the app with a real Developer ID — never ad-hoc. macOS TCC keys Screen Recording/Accessibility/mic grants to the code signature; ad-hoc or changing identities wreck permissions and every rebuild re-prompts or silently loses grants.
