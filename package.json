@@ -39,7 +39,7 @@
     "oxlint": "1.93.0",
     "playwright": "1.65.1",
     "typescript": "^7.0.2",
-    "vite": "^8.3.2",
+    "vite": "^8.3.8",
     "wrangler": "4.147.0"
   },
   "engines": {
