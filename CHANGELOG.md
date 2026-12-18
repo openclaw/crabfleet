@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reduce temporary memory use for raw desktop updates and speed up H.264 and HEVC decoder checks in the Go connector.
+
 - Run main CodeQL analysis on the existing weekly schedule instead of every push, preserving PR scans and independent manual runs.
 
 - Update Rust client WebPKI and public root certificates to reject disclosed eMudhra incident keys in standard Rustls connections.

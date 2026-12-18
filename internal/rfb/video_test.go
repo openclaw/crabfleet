@@ -214,3 +214,73 @@ func TestVideoParameterFingerprintIgnoresFramingAndSlices(t *testing.T) {
 		})
 	}
 }
+
+func TestVideoParameterFingerprintMixedPrefixes(t *testing.T) {
+	for _, codec := range []struct {
+		encoding int32
+		header   byte
+	}{{EncodingH264, 0x67}, {EncodingHEVC, 0x42}} {
+		plain := []byte{0, 0, 1, codec.header, 1, 0x80, 0, 0, 1, codec.header, 2, 0x80}
+		padded := []byte{
+			0, 0, 1, 0, 0, 0, 1, codec.header, 1, 0x80, 0, 0,
+			0, 0, 0, 1, codec.header, 2, 0x80, 0, 0, 1,
+		}
+		if videoParameterFingerprint(plain, codec.encoding) != videoParameterFingerprint(padded, codec.encoding) {
+			t.Fatalf("empty units or padding changed fingerprint for encoding %d", codec.encoding)
+		}
+	}
+}
+
+func TestRawVideoRectangleStripsPaddingAndAlpha(t *testing.T) {
+	frame := connect.Frame{Width: 2, Height: 2, Stride: 12, Pixels: []byte{
+		1, 2, 3, 4, 5, 6, 7, 8, 99, 99, 99, 99,
+		9, 10, 11, 12, 13, 14, 15, 16, 99, 99, 99, 99,
+	}}
+	got, err := encodeVideoRectangle(t.Context(), SessionConfig{}, Encodings{Raw: true}, frame)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []byte{
+		0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0,
+		3, 2, 1, 0, 7, 6, 5, 0,
+		11, 10, 9, 0, 15, 14, 13, 0,
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("raw rectangle = %x, want %x", got, want)
+	}
+}
+
+func BenchmarkRawVideoUpdate(b *testing.B) {
+	const width, height = 1920, 1080
+	frame := connect.Frame{Width: width, Height: height, Stride: width * 4, Pixels: make([]byte, width*height*4)}
+	b.SetBytes(int64(len(frame.Pixels)))
+	b.ReportAllocs()
+	for b.Loop() {
+		video, err := encodeVideoRectangle(b.Context(), SessionConfig{}, Encodings{Raw: true}, frame)
+		if err != nil {
+			b.Fatal(err)
+		}
+		if _, err := framebufferUpdate(video); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkVideoPrepare(b *testing.B) {
+	for _, size := range []int{4096, 262144} {
+		b.Run(fmt.Sprintf("%d", size), func(b *testing.B) {
+			rectangle := make([]byte, 20, 20+size)
+			encoding := int32(EncodingH264)
+			binary.BigEndian.PutUint32(rectangle[8:], uint32(encoding))
+			header, _ := new(parameterVideoFixture).Encode(b.Context(), connect.Frame{}, "h264")
+			rectangle = append(rectangle, header...)
+			rectangle = append(rectangle, bytes.Repeat([]byte{0x55}, size-len(header))...)
+			var session videoSession
+			b.SetBytes(int64(size))
+			b.ReportAllocs()
+			for b.Loop() {
+				session.sent(session.prepare(rectangle))
+			}
+		})
+	}
+}

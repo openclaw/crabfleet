@@ -1,10 +1,12 @@
 package rfb
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
+	"slices"
 
 	"github.com/openclaw/crabfleet/internal/connect"
 )
@@ -50,6 +52,7 @@ func encodeVideoRectangle(ctx context.Context, config SessionConfig, e Encodings
 	if err != nil {
 		return nil, err
 	}
+	p = slices.Grow(p, frame.Width*frame.Height*4)
 	for y := 0; y < frame.Height; y++ {
 		for x := 0; x < frame.Width; x++ {
 			i := y*frame.Stride + x*4
@@ -118,25 +121,19 @@ func videoParameterFingerprint(payload []byte, encoding int32) [sha256.Size]byte
 		_, _ = fingerprint.Write(length[:])
 		_, _ = fingerprint.Write(payload[start:end])
 	}
-	for i := 0; i+2 < len(payload); i++ {
-		if payload[i] != 0 || payload[i+1] != 0 {
-			continue
+	// Both Annex B start codes end in 00 00 01. appendParameters trims
+	// the extra zero of a four-byte prefix along with any trailing padding.
+	for offset := 0; ; {
+		i := bytes.Index(payload[offset:], []byte{0, 0, 1})
+		if i < 0 {
+			break
 		}
-		prefix := 0
-		if payload[i+2] == 1 {
-			prefix = 3
-		} else if i+3 < len(payload) && payload[i+2] == 0 && payload[i+3] == 1 {
-			prefix = 4
-		}
-		if prefix == 0 {
-			continue
-		}
-		appendParameters(i)
-		start = i + prefix
-		i = start - 1
+		appendParameters(offset + i)
+		start = offset + i + 3
+		offset = start
 	}
 	appendParameters(len(payload))
 	var result [sha256.Size]byte
-	copy(result[:], fingerprint.Sum(nil))
+	fingerprint.Sum(result[:0])
 	return result
 }
