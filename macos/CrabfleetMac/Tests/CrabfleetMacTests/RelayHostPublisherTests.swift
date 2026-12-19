@@ -56,6 +56,23 @@ struct RelayHostPublisherTests {
   }
 
   @Test
+  func websocketByteStreamSendsOnlyTheVisibleRangeOfASlice() async throws {
+    let chunkSize = RelayWebSocketByteStream.sendChunkBytes
+    let storage = Data((0..<(2 * chunkSize + 12)).map { UInt8($0 % 251) })
+    let payload = storage[7..<(7 + 2 * chunkSize)]
+    let task = RecordingRelayWebSocketTask(incoming: [])
+    let stream = RelayWebSocketByteStream(task: task)
+
+    try await stream.send(Data())
+    try await stream.send(payload)
+    try await stream.send(payload.suffix(3))
+
+    let sent = task.sentData
+    #expect(sent.map(\.count) == [chunkSize, chunkSize, 3])
+    #expect(sent.reduce(into: Data()) { $0.append($1) } == payload + payload.suffix(3))
+  }
+
+  @Test
   func websocketByteStreamRejectsTextAndOversizedMessages() async {
     let text = RelayWebSocketByteStream(
       task: RecordingRelayWebSocketTask(incoming: [.string("not RFB")])

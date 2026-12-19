@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Avoid copying each outgoing WebSocket chunk when the Mac shares desktop updates through the relay.
+
 - Reduce temporary memory use for raw desktop updates and speed up H.264 and HEVC decoder checks in the Go connector.
 
 - Run main CodeQL analysis on the existing weekly schedule instead of every push, preserving PR scans and independent manual runs.
