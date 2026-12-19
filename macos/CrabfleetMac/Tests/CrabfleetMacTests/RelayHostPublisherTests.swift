@@ -58,7 +58,10 @@ struct RelayHostPublisherTests {
   @Test
   func websocketByteStreamSendsOnlyTheVisibleRangeOfASlice() async throws {
     let chunkSize = RelayWebSocketByteStream.sendChunkBytes
-    let storage = Data((0..<(2 * chunkSize + 12)).map { UInt8($0 % 251) })
+    var storage = Data(count: 2 * chunkSize + 12)
+    storage[7] = 1
+    storage[7 + chunkSize] = 2
+    storage[7 + 2 * chunkSize - 1] = 3
     let payload = storage[7..<(7 + 2 * chunkSize)]
     let task = RecordingRelayWebSocketTask(incoming: [])
     let stream = RelayWebSocketByteStream(task: task)
