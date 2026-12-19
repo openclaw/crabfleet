@@ -47,19 +47,24 @@ struct ClipboardCoordinatorTests {
   }
 
   @Test
-  func coalescesRapidLocalClipboardChanges() async throws {
+  func coalescesRapidLocalClipboardChanges() {
     let pasteboard = NSPasteboard(name: .init("CrabfleetMacTests.\(UUID().uuidString)"))
-    let coordinator = ClipboardCoordinator(pasteboard: pasteboard, pollingInterval: 0.01)
+    defer { pasteboard.releaseGlobally() }
+    let coordinator = ClipboardCoordinator(pasteboard: pasteboard, pollingInterval: 10)
     let endpoint = ClipboardEndpointRecorder()
     coordinator.focus(session: endpoint, targetID: "focused")
 
     for value in ["one", "two", "three"] {
       pasteboard.clearContents()
-      pasteboard.setString(value, forType: .string)
-      try await Task.sleep(for: .milliseconds(3))
+      #expect(pasteboard.setString(value, forType: .string))
+      coordinator.pollPasteboard()
+      #expect(endpoint.sentTexts.isEmpty)
     }
 
-    try await waitUntil { endpoint.sentTexts == ["three"] }
+    coordinator.pollPasteboard()
+    #expect(endpoint.sentTexts == ["three"])
+    coordinator.pollPasteboard()
+    #expect(endpoint.sentTexts == ["three"])
   }
 
   @Test
