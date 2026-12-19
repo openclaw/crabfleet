@@ -75,11 +75,11 @@ final class RelayWebSocketByteStream: RFBByteStream, @unchecked Sendable {
   init(task: any RelayWebSocketTasking) {
     self.task = task
     sendQueue = RFBSendQueue { data in
-      var offset = 0
-      while offset < data.count {
-        let end = min(offset + Self.sendChunkBytes, data.count)
-        try await task.send(.data(data.subdata(in: offset..<end)))
-        offset = end
+      var remaining = data
+      while !remaining.isEmpty {
+        let chunk = remaining.prefix(Self.sendChunkBytes)
+        try await task.send(.data(chunk))
+        remaining = remaining.dropFirst(chunk.count)
       }
     }
   }
