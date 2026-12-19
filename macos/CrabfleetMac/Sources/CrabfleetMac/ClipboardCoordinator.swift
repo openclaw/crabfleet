@@ -237,7 +237,7 @@ final class ClipboardCoordinator: ObservableObject {
     candidate = nil
   }
 
-  private func pollPasteboard() {
+  func pollPasteboard() {
     guard focusedSession?.clipboardEnabled == true,
       focusedSession?.isClipboardConnected == true
     else {
