@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
+
 - Avoid copying each outgoing WebSocket chunk when the Mac shares desktop updates through the relay.
 
 - Reduce temporary memory use for raw desktop updates and speed up H.264 and HEVC decoder checks in the Go connector.
