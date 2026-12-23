@@ -42,7 +42,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.5"
           cache: true
 
       - name: Build release snapshot
@@ -76,7 +76,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
         run: |
           tag="${DISPATCH_TAG:-$REF_NAME}"
-          if ! echo "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'; then
+          if ! grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$' <<< "$tag"; then
             echo "::error::Invalid tag format: $tag"
             exit 1
           fi
@@ -94,7 +94,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.5"
           cache: true
 
       - name: Prepare release notes
