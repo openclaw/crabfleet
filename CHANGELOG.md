@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Build the CLI with Go 1.27.5 for standard library security fixes, keeping the Go 1.26 source minimum. Update CodeQL Action to 4.39.7 for its token handling fix.
+
 - Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
 
 - Avoid copying each outgoing WebSocket chunk when the Mac shares desktop updates through the relay.
